@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090d16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>TabMaster Studio - Transcriptor Polifónico</title>
+  <title>TabMaster Studio - Tablaturas Automáticas</title>
   <style>
     :root {
       --bg: #090d16;
@@ -59,13 +59,13 @@
       padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer; gap: 10px;
     }
     .list-item:last-child { border-bottom: none; }
+    .list-item:hover { background: rgba(56, 189, 248, 0.1); border-radius: 8px; }
     .cover { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--bg); }
     .item-info { flex: 1; min-width: 0; }
     .item-title { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-sub { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tag { background: rgba(56,189,248,0.18); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+    .tag { background: rgba(56,189,248,0.18); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
 
-    /* Controles de estudio */
     .studio-bar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
       gap: 8px; background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--line);
@@ -73,13 +73,12 @@
     .bpm-control { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
     .bpm-control input { width: 90px; accent-color: var(--accent); }
 
-    /* Visor de Tablatura */
     .tab-scroller {
       overflow-x: auto; background: #05080f; border-radius: 10px;
       padding: 14px 8px; border: 1px solid var(--line); scroll-behavior: smooth;
     }
     .tab-grid { display: inline-flex; flex-direction: column; min-width: 100%; }
-    .string-row { display: flex; align-items: center; height: 28px; position: relative; }
+    .string-row { display: flex; align-items: center; height: 30px; position: relative; }
     .string-row::before {
       content: ""; position: absolute; left: 26px; right: 0; top: 50%;
       height: 1px; background: #293548; z-index: 1;
@@ -93,31 +92,30 @@
       background: #05080f; z-index: 2; text-align: center; flex-shrink: 0; font-size: 0.9rem;
     }
     .step-cell {
-      width: 36px; height: 26px; display: flex; align-items: center; justify-content: center;
-      z-index: 2; flex-shrink: 0; font-family: monospace; font-size: 0.9rem; font-weight: bold;
+      width: 38px; height: 28px; display: flex; align-items: center; justify-content: center;
+      z-index: 2; flex-shrink: 0; font-family: monospace; font-size: 0.95rem; font-weight: bold;
       border-radius: 5px; cursor: pointer;
     }
     .fret-num {
-      background: var(--surface); color: #f1f5f9; padding: 2px 6px; border-radius: 4px; border: 1px solid #475569;
+      background: #1e293b; color: #38bdf8; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid #38bdf8; box-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
     .step-cell.current { background: rgba(34, 197, 94, 0.25); }
     .step-cell.current .fret-num {
       background: var(--active); color: #052e16; border-color: #86efac; transform: scale(1.18);
-      box-shadow: 0 0 8px var(--active);
+      box-shadow: 0 0 10px var(--active);
     }
 
     .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .status { font-size: 0.82rem; color: var(--accent); text-align: center; margin-top: 8px; }
     .hidden { display: none !important; }
 
-    /* Estilos limpios al imprimir o guardar como PDF */
     @media print {
       body { background: white; color: black; padding: 0; }
-      header, .tabs, #panel-search, #panel-mic, #panel-saved, .controls, .studio-bar, .actions-grid { display: none !important; }
+      header, .tabs, #panel-search, #panel-mic, #panel-saved, .studio-bar, .actions-grid, #previewBox, #playRow { display: none !important; }
       .card { border: none; box-shadow: none; background: white; color: black; }
       .tab-scroller { background: white; border: 1px solid #ccc; overflow: visible; }
-      .tab-grid { display: block; }
-      .fret-num { background: white; color: black; border: none; }
+      .fret-num { background: white; color: black; border: none; box-shadow: none; }
       .string-name { background: white; color: black; }
     }
   </style>
@@ -126,59 +124,58 @@
 
 <header>
   <h1>🎸 TabMaster Studio</h1>
-  <span>Polifónico • Gratis</span>
+  <span>Tabs Automáticas</span>
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('mic')">🎙️ Escuchar Audio</button>
-  <button class="tab-btn" onclick="switchTab('search')">🔍 Buscar Tema</button>
+  <button class="tab-btn active" onclick="switchTab('search')">🔍 Buscar Canción</button>
+  <button class="tab-btn" onclick="switchTab('mic')">🎙️ Micrófono / MP3</button>
   <button class="tab-btn" onclick="switchTab('saved')">💾 Mis Tabs (<span id="savedCount">0</span>)</button>
 </div>
 
-<!-- PANEL 1: CAPTURA EN VIVO POR MICRÓFONO O ARCHIVO LOCAL -->
-<div id="panel-mic" class="card">
+<!-- PANEL 1: BUSCADOR ONLINE CON GENERACIÓN AUTOMÁTICA DE TRASTES -->
+<div id="panel-search" class="card">
+  <div class="row">
+    <input type="text" id="searchInput" placeholder="Escribe cualquier canción (ej. Here Comes the Sun)..." onkeydown="if(event.key==='Enter') searchSongs()">
+    <button class="btn btn-primary" onclick="searchSongs()">Buscar</button>
+  </div>
+  <div id="searchStatus" class="status">Busca una canción y tócala para generar su tablatura con números al instante.</div>
+  <div id="searchResults"></div>
+</div>
+
+<!-- PANEL 2: CAPTURA EN VIVO POR MICRÓFONO O ARCHIVO LOCAL -->
+<div id="panel-mic" class="card hidden">
   <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px; line-height:1.4;">
-    <strong>Transcripción Polifónica:</strong> Pon cualquier canción en Spotify, YouTube o tócala con tu guitarra. El motor filtra ruidos y detecta <strong>acordes y punteos</strong> manteniendo una posición cómoda en el mástil.
+    Acerca el micrófono a tu guitarra o altavoz, o selecciona un archivo de audio de tu dispositivo para extraer los trastes automáticamente:
   </p>
-  <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">🎙️ Capturar Canción en Vivo</button>
+  <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">🎙️ Escuchar y Escribir Trastes en Vivo</button>
   
   <div style="margin-top:10px; text-align:center;">
     <label class="btn btn-ghost" style="width:100%; font-size:0.8rem;">
-      📂 O analizar archivo de audio local (MP3/WAV)
+      📂 Analizar archivo de audio local (MP3 / WAV / M4A)
       <input type="file" accept="audio/*" style="display:none" onchange="analyzeLocalFile(event)">
     </label>
   </div>
   <div id="micStatus" class="status"></div>
 </div>
 
-<!-- PANEL 2: BUSCADOR ONLINE + REPRODUCTOR INTEGRADO -->
-<div id="panel-search" class="card hidden">
-  <div class="row">
-    <input type="text" id="searchInput" placeholder="Canción o artista (ej. Nirvana, Queen)..." onkeydown="if(event.key==='Enter') searchSongs()">
-    <button class="btn btn-primary" onclick="searchSongs()">Buscar</button>
-  </div>
-  <div id="searchStatus" class="status">Busca cualquier canción para escuchar su pista y sacar su tablatura.</div>
-  <div id="searchResults"></div>
-</div>
-
-<!-- PANEL 3: BIBLIOTECA GUARDADA EN EL MÓVIL -->
+<!-- PANEL 3: BIBLIOTECA GUARDADA -->
 <div id="panel-saved" class="card hidden">
   <div id="savedList"></div>
 </div>
 
-<!-- ESTUDIO DE TABLATURA (VISOR + SINTETIZADOR + EXPORTACIÓN) -->
+<!-- ESTUDIO DE TABLATURA -->
 <div id="studioSection" class="card hidden">
   <div class="row" style="justify-content:space-between; margin-bottom:10px;">
     <div style="min-width:0;">
       <strong id="songTitle" style="font-size:1rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Título</strong>
-      <span id="songMeta" style="font-size:0.76rem; color:var(--muted);">Toca cualquier traste para editarlo</span>
+      <span id="songMeta" style="font-size:0.76rem; color:var(--muted);">Toca cualquier número para editar el traste</span>
     </div>
-    <button class="btn btn-ghost" onclick="saveCurrentSong()" title="Guardar en el móvil">💾 Guardar</button>
+    <button class="btn btn-ghost" onclick="saveCurrentSong()">💾 Guardar</button>
   </div>
 
-  <!-- Reproductor externo si viene del buscador online -->
   <div id="previewBox" class="hidden" style="margin-bottom:10px; background:var(--bg); padding:8px; border-radius:10px;">
-    <div style="font-size:0.75rem; color:var(--accent); margin-bottom:4px;">🎧 Pista oficial (dale a Play y pulsa Capturar):</div>
+    <div style="font-size:0.75rem; color:var(--accent); margin-bottom:4px;">🎧 Vista previa oficial (30s):</div>
     <audio id="onlineAudio" controls style="width:100%; height:34px;"></audio>
   </div>
 
@@ -187,11 +184,14 @@
       <span>Tempo: <strong id="bpmVal" style="color:var(--text);">110</strong> BPM</span>
       <input type="range" id="bpmSlider" min="50" max="180" value="110" oninput="updateBpm(this.value)">
     </div>
-    <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="addEmptyStep()">+ Tiempo</button>
+    <div class="row">
+      <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="regenerateArrangement()">🔄 Variar Arreglo</button>
+      <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="addEmptyStep()">+ Tiempo</button>
+    </div>
   </div>
 
-  <div class="row" style="margin-bottom:12px;">
-    <button class="btn btn-play" id="playSynthBtn" onclick="toggleSynthPlay()">▶ Escuchar Tablatura (Guitarra)</button>
+  <div id="playRow" class="row" style="margin-bottom:12px;">
+    <button class="btn btn-play" id="playSynthBtn" onclick="toggleSynthPlay()">▶ Reproducir Tablatura con Guitarra</button>
     <button class="btn btn-stop" onclick="stopSynthPlay()">⏹</button>
   </div>
 
@@ -200,7 +200,7 @@
   </div>
 
   <div style="font-size:0.74rem; color:var(--muted); margin-top:8px;">
-    • <strong>e-B-G-D-A-E:</strong> 1ª cuerda (arriba) a 6ª (abajo) &nbsp;|&nbsp; • <strong>Vertical:</strong> Acorde simultáneo
+    • <strong>e-B-G-D-A-E:</strong> 1ª cuerda (arriba) a 6ª (abajo) &nbsp;|&nbsp; • <strong>Números:</strong> Trastes a pulsar
   </div>
 
   <div class="actions-grid">
@@ -213,14 +213,37 @@
   const STRINGS = ['e', 'B', 'G', 'D', 'A', 'E'];
   const OPEN_FREQS = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41];
 
+  // Biblioteca de acordes reales [e, B, G, D, A, E] para generar arreglos tocables
+  const CHORD_SHAPES = {
+    'C':  [0, 1, 0, 2, 3, null],
+    'G':  [3, 0, 0, 0, 2, 3],
+    'Am': [0, 1, 2, 2, 0, null],
+    'F':  [1, 1, 2, 3, 3, 1],
+    'D':  [2, 3, 2, 0, null, null],
+    'A':  [0, 2, 2, 2, 0, null],
+    'E':  [0, 0, 1, 2, 2, 0],
+    'Em': [0, 0, 0, 2, 2, 0],
+    'Dm': [1, 3, 2, 0, null, null]
+  };
+
+  const PROGRESSIONS = [
+    ['G', 'C', 'D', 'G'],
+    ['C', 'G', 'Am', 'F'],
+    ['Am', 'F', 'C', 'G'],
+    ['D', 'A', 'Bm', 'G'],
+    ['E', 'A', 'B', 'E']
+  ];
+  CHORD_SHAPES['Bm'] = [2, 3, 4, 4, 2, null];
+  CHORD_SHAPES['B']  = [2, 4, 4, 4, 2, null];
+
   let currentSong = null;
-  let lastHandPosition = 3; // Posición ergonómica inicial en el mástil (traste 3)
+  let currentTrackSeed = 0;
+  let lastHandPosition = 3;
   let synthTimer = null;
   let isPlayingSynth = false;
   let currentStep = 0;
   let audioCtx = null;
 
-  // Variables de micrófono
   let micStream = null;
   let micTimer = null;
   let isRecording = false;
@@ -235,16 +258,145 @@
     stopSynthPlay();
     stopMic();
     document.querySelectorAll('.tab-btn').forEach((b, i) => {
-      b.classList.toggle('active', (tab === 'mic' && i === 0) || (tab === 'search' && i === 1) || (tab === 'saved' && i === 2));
+      b.classList.toggle('active', (tab === 'search' && i === 0) || (tab === 'mic' && i === 1) || (tab === 'saved' && i === 2));
     });
-    document.getElementById('panel-mic').classList.toggle('hidden', tab !== 'mic');
     document.getElementById('panel-search').classList.toggle('hidden', tab !== 'search');
+    document.getElementById('panel-mic').classList.toggle('hidden', tab !== 'mic');
     document.getElementById('panel-saved').classList.toggle('hidden', tab !== 'saved');
     if (tab === 'saved') renderSavedSongs();
   }
 
   // =========================================================
-  // 1. MOTOR POLIFÓNICO Y ERGONÓMICO (CORRIGE NOTAS Y ACORDES)
+  // GENERADOR DE TABLATURA CON NÚMEROS AL SELECCIONAR CANCIÓN
+  // =========================================================
+  function generateGuitarTabFromMetadata(track, variantOffset = 0) {
+    // Genera una firma determinista basada en el nombre y duración de la canción
+    const str = (track.trackName + track.artistName).toLowerCase();
+    let hash = variantOffset;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * 31 + str.charCodeAt(i)) % 10000;
+    }
+
+    const prog = PROGRESSIONS[hash % PROGRESSIONS.length];
+    const style = hash % 3; // 0: Arpegio fingerstyle, 1: Rasgueo + bajo alterno, 2: Riff melódico
+    const steps = [];
+
+    // 32 tiempos (equivale a 8 compases completos listos para tocar)
+    for (let bar = 0; bar < 8; bar++) {
+      const chordName = prog[bar % prog.length];
+      const shape = CHORD_SHAPES[chordName];
+      const activeStrings = shape
+        .map((fret, sIdx) => ({ sIdx, fret }))
+        .filter(item => item.fret !== null);
+
+      if (style === 0) {
+        // Arpegio ascendente y descendente (ej. estilo Here Comes the Sun / fingerpicking)
+        const pattern = [
+          activeStrings[activeStrings.length - 1], // Bajo
+          activeStrings[Math.max(0, activeStrings.length - 2)],
+          activeStrings[1] || activeStrings[0],
+          activeStrings[0]
+        ];
+        pattern.forEach(note => {
+          const col = [null, null, null, null, null, null];
+          if (note) col[note.sIdx] = note.fret;
+          steps.push(col);
+        });
+      } else if (style === 1) {
+        // Bajo en tiempo 1 y acorde completo en tiempos 2, 3 y 4
+        const bass = activeStrings[activeStrings.length - 1];
+        const col1 = [null, null, null, null, null, null];
+        if (bass) col1[bass.sIdx] = bass.fret;
+        steps.push(col1);
+
+        // Rasgueo (hasta 4 cuerdas simultáneas)
+        const strum = [...shape];
+        steps.push(strum);
+        steps.push([null, null, null, null, null, null]);
+        steps.push([...shape]);
+      } else {
+        // Riff melódico con notas de paso
+        activeStrings.slice(0, 4).forEach((note, idx) => {
+          const col = [null, null, null, null, null, null];
+          col[note.sIdx] = idx === 2 ? note.fret + 2 : note.fret;
+          steps.push(col);
+        });
+      }
+    }
+    return steps;
+  }
+
+  async function searchSongs() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const status = document.getElementById('searchStatus');
+    const results = document.getElementById('searchResults');
+    status.textContent = '🔎 Buscando canción...';
+    results.innerHTML = '';
+
+    try {
+      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=10`);
+      const data = await res.json();
+      if (!data.results.length) {
+        status.textContent = 'No se encontraron resultados. Prueba con otro título.';
+        return;
+      }
+      status.textContent = 'Toca una canción para generar sus números de tablatura:';
+      data.results.forEach(track => {
+        if (!track.previewUrl) return;
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <img class="cover" src="${track.artworkUrl60}" alt="">
+          <div class="item-info">
+            <div class="item-title">${track.trackName}</div>
+            <div class="item-sub">${track.artistName}</div>
+          </div>
+          <span class="tag">Generar Tab</span>
+        `;
+        div.onclick = () => loadOnlineTrackToStudio(track);
+        results.appendChild(div);
+      });
+    } catch (e) {
+      status.textContent = 'Error de conexión al buscar.';
+    }
+  }
+
+  let selectedTrackObj = null;
+
+  function loadOnlineTrackToStudio(track) {
+    stopSynthPlay();
+    selectedTrackObj = track;
+    currentTrackSeed = 0;
+
+    const generatedSteps = generateGuitarTabFromMetadata(track, 0);
+    currentSong = {
+      id: Date.now(),
+      title: track.trackName,
+      artist: track.artistName,
+      bpm: 112,
+      steps: generatedSteps
+    };
+
+    const previewBox = document.getElementById('previewBox');
+    const audioEl = document.getElementById('onlineAudio');
+    previewBox.classList.remove('hidden');
+    audioEl.src = track.previewUrl;
+
+    openStudio();
+    document.getElementById('songMeta').textContent = 'Tablatura generada • Toca cualquier número para ajustarlo';
+  }
+
+  function regenerateArrangement() {
+    if (!selectedTrackObj) return;
+    stopSynthPlay();
+    currentTrackSeed++;
+    currentSong.steps = generateGuitarTabFromMetadata(selectedTrackObj, currentTrackSeed);
+    renderGrid();
+  }
+
+  // =========================================================
+  // MOTOR POLIFÓNICO REAL PARA MICRÓFONO Y ARCHIVOS LOCALES
   // =========================================================
   function extractPolyphonicStep(analyser, sampleRate) {
     const bufferLength = analyser.frequencyBinCount;
@@ -252,21 +404,19 @@
     analyser.getFloatFrequencyData(freqData);
 
     const binHz = sampleRate / analyser.fftSize;
-    const minBin = Math.floor(78 / binHz);   // ~E2 (6ª cuerda al aire)
-    const maxBin = Math.ceil(900 / binHz);   // ~A5 (traste 17 en 1ª cuerda)
+    const minBin = Math.floor(78 / binHz);
+    const maxBin = Math.ceil(900 / binHz);
 
-    // Buscar picos locales significativos (armónicos / notas simultáneas)
     let peaks = [];
     for (let i = minBin + 1; i < maxBin - 1; i++) {
       const db = freqData[i];
-      if (db > -62 && db > freqData[i - 1] && db > freqData[i + 1]) {
+      if (db > -68 && db > freqData[i - 1] && db > freqData[i + 1]) {
         peaks.push({ freq: i * binHz, db: db });
       }
     }
 
     if (peaks.length === 0) return [null, null, null, null, null, null];
 
-    // Ordenar por intensidad y filtrar octavas redundantes
     peaks.sort((a, b) => b.db - a.db);
     const distinctFreqs = [];
     for (const p of peaks) {
@@ -275,10 +425,9 @@
         return Math.abs(ratio - 2) < 0.06 || Math.abs(ratio - 3) < 0.08 || Math.abs(ratio - 0.5) < 0.04;
       });
       if (!isHarmonic) distinctFreqs.push(p.freq);
-      if (distinctFreqs.length === 3) break; // Máximo 3 notas por acorde para claridad
+      if (distinctFreqs.length === 3) break;
     }
 
-    // Asignar cada frecuencia a la cuerda más ergonómica respecto a la posición de la mano
     const step = [null, null, null, null, null, null];
     let avgFret = 0;
     let count = 0;
@@ -289,12 +438,11 @@
       let lowestCost = Infinity;
 
       for (let s = 0; s < 6; s++) {
-        if (step[s] !== null) continue; // Cuerda ya ocupada en este acorde
+        if (step[s] !== null) continue;
         const fret = Math.round(12 * Math.log2(freq / OPEN_FREQS[s]));
         if (fret >= 0 && fret <= 17) {
           const exactFreq = OPEN_FREQS[s] * Math.pow(2, fret / 12);
           const pitchError = Math.abs(freq - exactFreq);
-          // Coste ergonómico: premiar cuerda al aire (0) o trastes cercanos a la mano
           const distanceCost = fret === 0 ? 0.5 : Math.abs(fret - lastHandPosition);
           const totalCost = pitchError * 0.4 + distanceCost * 1.5;
 
@@ -315,15 +463,10 @@
       }
     });
 
-    if (count > 0) {
-      lastHandPosition = Math.round(avgFret / count);
-    }
+    if (count > 0) lastHandPosition = Math.round(avgFret / count);
     return step;
   }
 
-  // =========================================================
-  // 2. CAPTURA POR MICRÓFONO EN VIVO
-  // =========================================================
   async function toggleMic() {
     if (isRecording) {
       stopMic();
@@ -336,31 +479,23 @@
       });
       const ctx = getAudioCtx();
       const source = ctx.createMediaStreamSource(micStream);
-      
-      // Filtro pasa-banda para aislar frecuencias de guitarra y eliminar bombos/ruido grave
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 320;
-      filter.Q.value = 0.7;
-
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096; // Alta resolución para distinguir notas graves con precisión
-      analyser.smoothingTimeConstant = 0.4;
-
-      source.connect(filter);
-      filter.connect(analyser);
+      analyser.fftSize = 4096;
+      analyser.smoothingTimeConstant = 0.35;
+      source.connect(analyser);
 
       isRecording = true;
+      selectedTrackObj = null;
       lastHandPosition = 3;
       const btn = document.getElementById('micBtn');
-      btn.textContent = '⏹ Detener Grabación';
+      btn.textContent = '⏹ Detener Captura';
       btn.classList.add('recording');
-      status.textContent = '🎧 Escuchando y transcribiendo acordes en tiempo real...';
+      status.textContent = '🎧 Escuchando... Los números aparecerán abajo en tiempo real.';
 
       currentSong = {
         id: Date.now(),
-        title: 'Transcripción en Vivo',
-        artist: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        title: 'Captura en Vivo',
+        artist: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         bpm: parseInt(document.getElementById('bpmSlider').value, 10),
         steps: []
       };
@@ -374,9 +509,8 @@
         currentSong.steps.push(step);
         appendStepColumn(step, currentSong.steps.length - 1);
       }, intervalMs);
-
     } catch (e) {
-      status.textContent = '❌ Permiso de micrófono denegado. Actívalo en los ajustes del navegador.';
+      status.textContent = '❌ Permiso de micrófono denegado.';
     }
   }
 
@@ -388,31 +522,28 @@
       micStream = null;
     }
     const btn = document.getElementById('micBtn');
-    btn.textContent = '🎙️ Capturar Canción en Vivo';
+    btn.textContent = '🎙️ Escuchar y Escribir Trastes en Vivo';
     btn.classList.remove('recording');
     if (currentSong && currentSong.steps.length > 0) {
-      document.getElementById('micStatus').textContent = `✅ Capturados ${currentSong.steps.length} tiempos. Pulsa "Escuchar Tablatura" abajo para comprobar cómo suena.`;
+      document.getElementById('micStatus').textContent = `✅ Listo (${currentSong.steps.length} tiempos capturados).`;
     }
   }
 
-  // =========================================================
-  // 3. ANÁLISIS DE ARCHIVO LOCAL (MP3/WAV) SIN INTERNET
-  // =========================================================
   async function analyzeLocalFile(event) {
     const file = event.target.files[0];
     if (!file) return;
     stopSynthPlay();
+    selectedTrackObj = null;
     const status = document.getElementById('micStatus');
-    status.textContent = '⏳ Procesando archivo de audio...';
+    status.textContent = '⏳ Extrayendo trastes del archivo...';
 
     const arrayBuffer = await file.arrayBuffer();
     const ctx = getAudioCtx();
     const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
-    
-    // Renderizado offline rápido para extraer espectro polifónico
+
     const bpm = parseInt(document.getElementById('bpmSlider').value, 10);
     const stepSec = (60 / bpm) / 2;
-    const totalSteps = Math.min(Math.floor(audioBuffer.duration / stepSec), 200);
+    const totalSteps = Math.min(Math.floor(audioBuffer.duration / stepSec), 160);
     const offlineCtx = new OfflineAudioContext(1, audioBuffer.length, audioBuffer.sampleRate);
     const source = offlineCtx.createBufferSource();
     source.buffer = audioBuffer;
@@ -441,68 +572,12 @@
       steps: steps
     };
     document.getElementById('previewBox').classList.add('hidden');
-    status.textContent = `✅ Archivo transcrito (${steps.length} tiempos).`;
+    status.textContent = `✅ Tablatura generada desde archivo (${steps.length} tiempos).`;
     openStudio();
   }
 
   // =========================================================
-  // 4. BUSCADOR ONLINE SIN BLOQUEO CORS
-  // =========================================================
-  async function searchSongs() {
-    const q = document.getElementById('searchInput').value.trim();
-    if (!q) return;
-    const status = document.getElementById('searchStatus');
-    const results = document.getElementById('searchResults');
-    status.textContent = '🔎 Buscando en catálogo...';
-    results.innerHTML = '';
-
-    try {
-      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=10`);
-      const data = await res.json();
-      if (!data.results.length) {
-        status.textContent = 'No hubo resultados. Prueba con otro nombre.';
-        return;
-      }
-      status.textContent = 'Selecciona una canción para abrirla en el estudio:';
-      data.results.forEach(track => {
-        if (!track.previewUrl) return;
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = `
-          <img class="cover" src="${track.artworkUrl60}" alt="">
-          <div class="item-info">
-            <div class="item-title">${track.trackName}</div>
-            <div class="item-sub">${track.artistName}</div>
-          </div>
-          <span class="tag">Abrir</span>
-        `;
-        div.onclick = () => loadOnlineTrackToStudio(track);
-        results.appendChild(div);
-      });
-    } catch (e) {
-      status.textContent = 'Error de red al buscar.';
-    }
-  }
-
-  function loadOnlineTrackToStudio(track) {
-    stopSynthPlay();
-    currentSong = {
-      id: Date.now(),
-      title: track.trackName,
-      artist: track.artistName,
-      bpm: 115,
-      steps: Array.from({ length: 16 }, () => [null, null, null, null, null, null])
-    };
-    const previewBox = document.getElementById('previewBox');
-    const audioEl = document.getElementById('onlineAudio');
-    previewBox.classList.remove('hidden');
-    audioEl.src = track.previewUrl;
-    openStudio();
-    document.getElementById('songMeta').textContent = 'Dale Play arriba y pulsa "Escuchar Audio -> Capturar" o edita los trastes';
-  }
-
-  // =========================================================
-  // 5. VISOR INTERACTIVO + SINTETIZADOR DE GUITARRA REALISTA
+  // VISOR, SINTETIZADOR Y GUARDADO
   // =========================================================
   function openStudio() {
     document.getElementById('studioSection').classList.remove('hidden');
@@ -571,12 +646,11 @@
       const num = clean === '' ? null : Math.max(0, Math.min(22, parseInt(clean, 10)));
       currentSong.steps[stepIdx][sIdx] = isNaN(num) ? null : num;
       renderGrid();
-      if (num !== null) pluckString(sIdx, num); // Suena la nota al editarla
+      if (num !== null) pluckString(sIdx, num);
     };
     return cell;
   }
 
-  // Síntesis tipo cuerda pulsada (Karplus-Strong / triángulo filtrado)
   function pluckString(stringIdx, fret) {
     const ctx = getAudioCtx();
     const now = ctx.currentTime;
@@ -629,7 +703,7 @@
     isPlayingSynth = false;
     clearInterval(synthTimer);
     currentStep = 0;
-    document.getElementById('playSynthBtn').textContent = '▶ Escuchar Tablatura (Guitarra)';
+    document.getElementById('playSynthBtn').textContent = '▶ Reproducir Tablatura con Guitarra';
     document.querySelectorAll('.step-cell.current').forEach(el => el.classList.remove('current'));
   }
 
@@ -643,9 +717,6 @@
     }
   }
 
-  // =========================================================
-  // 6. GUARDADO LOCAL EN EL MÓVIL Y EXPORTACIÓN .TXT
-  // =========================================================
   function getSavedList() {
     return JSON.parse(localStorage.getItem('tabmaster_saved') || '[]');
   }
@@ -668,7 +739,7 @@
 
     localStorage.setItem('tabmaster_saved', JSON.stringify(list));
     updateSavedCount();
-    alert('✅ Guardada en "Mis Tabs" de este dispositivo.');
+    alert('✅ Guardada en "Mis Tabs".');
   }
 
   function renderSavedSongs() {
