@@ -3,522 +3,734 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#090d16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>TabMaster - Traductor a Tablaturas</title>
+  <title>TabMaster Studio - Transcriptor Polifónico</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #090d16;
+      --card: #131b2e;
+      --surface: #1e293b;
       --accent: #38bdf8;
       --active: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --line: #475569;
+      --line: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 80px; }
-    header { text-align: center; margin-bottom: 18px; }
-    header h1 { font-size: 1.5rem; color: var(--accent); letter-spacing: -0.5px; }
-    header p { font-size: 0.85rem; color: var(--muted); }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 90px; }
+    
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.35rem; color: var(--accent); letter-spacing: -0.5px; }
+    header span { font-size: 0.72rem; background: rgba(56,189,248,0.15); color: var(--accent); padding: 4px 8px; border-radius: 20px; font-weight: 600; }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .tab-btn {
-      flex: 1; padding: 10px; border: none; border-radius: 10px;
-      background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer;
+      padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.8rem; cursor: pointer;
     }
-    .tab-btn.active { background: var(--accent); color: #0f172a; }
+    .tab-btn.active { background: var(--accent); color: #090d16; border-color: var(--accent); }
 
-    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; }
     input[type="text"] {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
-      background: #0f172a; color: var(--text); font-size: 1rem; margin-bottom: 10px;
+      flex: 1; padding: 11px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font-size: 0.92rem;
     }
-
-    .song-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px; border-bottom: 1px solid #334155; cursor: pointer;
-    }
-    .song-item:last-child { border-bottom: none; }
-    .song-item:hover { background: rgba(56, 189, 248, 0.1); border-radius: 8px; }
-    .song-title { font-weight: 600; font-size: 0.95rem; }
-    .song-artist { font-size: 0.8rem; color: var(--muted); }
-    .badge { background: rgba(56, 189, 248, 0.2); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
-
-    .upload-box {
-      border: 2px dashed var(--line); border-radius: 12px; padding: 24px 12px;
-      text-align: center; cursor: pointer; display: block;
-    }
-    .upload-box span { display: block; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
-    .upload-box small { color: var(--muted); font-size: 0.8rem; }
-
-    /* Controles de reproducción */
-    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
     .btn {
-      padding: 10px 16px; border: none; border-radius: 10px; font-weight: 700;
-      cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 14px; border: none; border-radius: 10px; font-weight: 700;
+      cursor: pointer; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-play { background: var(--active); color: #052e16; flex: 1; justify-content: center; }
-    .btn-stop { background: #ef4444; color: white; }
-    .btn-doc { background: var(--accent); color: #0f172a; width: 100%; justify-content: center; margin-top: 10px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #090d16; }
+    .btn-play { background: var(--active); color: #052e16; flex: 1; }
+    .btn-stop { background: var(--danger); color: white; }
+    .btn-mic { background: var(--warn); color: #451a03; width: 100%; padding: 13px; font-size: 0.95rem; }
+    .btn-mic.recording { background: var(--danger); color: white; animation: pulse 1.2s infinite; }
+    .btn-ghost { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 
-    /* Visor de Tablatura Interactivo */
-    .tab-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer; gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .cover { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--bg); }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag { background: rgba(56,189,248,0.18); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+
+    /* Controles de estudio */
+    .studio-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--line);
+    }
+    .bpm-control { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    .bpm-control input { width: 90px; accent-color: var(--accent); }
+
+    /* Visor de Tablatura */
     .tab-scroller {
-      overflow-x: auto; background: #090d16; border-radius: 10px;
-      padding: 16px 10px; border: 1px solid #334155; scroll-behavior: smooth;
+      overflow-x: auto; background: #05080f; border-radius: 10px;
+      padding: 14px 8px; border: 1px solid var(--line); scroll-behavior: smooth;
     }
-    .tab-grid { display: inline-flex; flex-direction: column; min-width: 100%; position: relative; }
-    .string-row {
-      display: flex; align-items: center; height: 28px; position: relative;
-    }
+    .tab-grid { display: inline-flex; flex-direction: column; min-width: 100%; }
+    .string-row { display: flex; align-items: center; height: 28px; position: relative; }
     .string-row::before {
       content: ""; position: absolute; left: 26px; right: 0; top: 50%;
-      height: 1px; background: var(--line); z-index: 1;
+      height: 1px; background: #293548; z-index: 1;
     }
-    /* Cuerdas más gruesas abajo */
     .string-row:nth-child(4)::before { height: 1.5px; }
     .string-row:nth-child(5)::before { height: 2px; }
     .string-row:nth-child(6)::before { height: 2.5px; }
 
     .string-name {
       width: 26px; font-family: monospace; font-weight: bold; color: var(--accent);
-      background: #090d16; z-index: 2; text-align: center; flex-shrink: 0;
+      background: #05080f; z-index: 2; text-align: center; flex-shrink: 0; font-size: 0.9rem;
     }
     .step-cell {
-      width: 38px; height: 26px; display: flex; align-items: center; justify-content: center;
-      z-index: 2; flex-shrink: 0; font-family: monospace; font-size: 0.95rem; font-weight: bold;
-      border-radius: 6px; transition: transform 0.1s, background 0.1s;
+      width: 36px; height: 26px; display: flex; align-items: center; justify-content: center;
+      z-index: 2; flex-shrink: 0; font-family: monospace; font-size: 0.9rem; font-weight: bold;
+      border-radius: 5px; cursor: pointer;
     }
     .fret-num {
-      background: #1e293b; color: #e2e8f0; padding: 2px 6px; border-radius: 4px; border: 1px solid #475569;
+      background: var(--surface); color: #f1f5f9; padding: 2px 6px; border-radius: 4px; border: 1px solid #475569;
     }
-    .step-cell.current { background: rgba(34, 197, 94, 0.22); }
+    .step-cell.current { background: rgba(34, 197, 94, 0.25); }
     .step-cell.current .fret-num {
-      background: var(--active); color: #052e16; border-color: #86efac; transform: scale(1.2);
-      box-shadow: 0 0 10px var(--active);
+      background: var(--active); color: #052e16; border-color: #86efac; transform: scale(1.18);
+      box-shadow: 0 0 8px var(--active);
     }
 
-    .legend { font-size: 0.78rem; color: var(--muted); margin-top: 10px; line-height: 1.4; }
-    .hidden { display: none; }
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .status { font-size: 0.82rem; color: var(--accent); text-align: center; margin-top: 8px; }
+    .hidden { display: none !important; }
+
+    /* Estilos limpios al imprimir o guardar como PDF */
+    @media print {
+      body { background: white; color: black; padding: 0; }
+      header, .tabs, #panel-search, #panel-mic, #panel-saved, .controls, .studio-bar, .actions-grid { display: none !important; }
+      .card { border: none; box-shadow: none; background: white; color: black; }
+      .tab-scroller { background: white; border: 1px solid #ccc; overflow: visible; }
+      .tab-grid { display: block; }
+      .fret-num { background: white; color: black; border: none; }
+      .string-name { background: white; color: black; }
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>🎸 TabMaster</h1>
-  <p>Busca o sube cualquier canción y obtén su tablatura sincronizada</p>
+  <h1>🎸 TabMaster Studio</h1>
+  <span>Polifónico • Gratis</span>
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchMode('search')">🔍 Buscar Canción</button>
-  <button class="tab-btn" onclick="switchMode('upload')">🎵 Traducir Audio</button>
+  <button class="tab-btn active" onclick="switchTab('mic')">🎙️ Escuchar Audio</button>
+  <button class="tab-btn" onclick="switchTab('search')">🔍 Buscar Tema</button>
+  <button class="tab-btn" onclick="switchTab('saved')">💾 Mis Tabs (<span id="savedCount">0</span>)</button>
 </div>
 
-<!-- MODO 1: BUSCADOR DE CANCIONES -->
-<div id="panel-search" class="card">
-  <input type="text" id="searchInput" placeholder="Buscar por título o artista (ej. Nirvana, Metallica, Beethoven)..." oninput="filterSongs()">
-  <div id="songList"></div>
+<!-- PANEL 1: CAPTURA EN VIVO POR MICRÓFONO O ARCHIVO LOCAL -->
+<div id="panel-mic" class="card">
+  <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px; line-height:1.4;">
+    <strong>Transcripción Polifónica:</strong> Pon cualquier canción en Spotify, YouTube o tócala con tu guitarra. El motor filtra ruidos y detecta <strong>acordes y punteos</strong> manteniendo una posición cómoda en el mástil.
+  </p>
+  <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">🎙️ Capturar Canción en Vivo</button>
+  
+  <div style="margin-top:10px; text-align:center;">
+    <label class="btn btn-ghost" style="width:100%; font-size:0.8rem;">
+      📂 O analizar archivo de audio local (MP3/WAV)
+      <input type="file" accept="audio/*" style="display:none" onchange="analyzeLocalFile(event)">
+    </label>
+  </div>
+  <div id="micStatus" class="status"></div>
 </div>
 
-<!-- MODO 2: SUBIR AUDIO Y TRADUCIR A TABLATURA -->
-<div id="panel-upload" class="card hidden">
-  <label class="upload-box">
-    <span>📂 Seleccionar canción (MP3, WAV, M4A)</span>
-    <small>Analiza las notas reales de cualquier archivo de tu móvil y crea la tablatura</small>
-    <input type="file" id="audioFile" accept="audio/*" style="display:none" onchange="handleAudioUpload(event)">
-  </label>
-  <p id="analysisStatus" style="margin-top:10px; font-size:0.85rem; color:var(--accent); text-align:center;"></p>
+<!-- PANEL 2: BUSCADOR ONLINE + REPRODUCTOR INTEGRADO -->
+<div id="panel-search" class="card hidden">
+  <div class="row">
+    <input type="text" id="searchInput" placeholder="Canción o artista (ej. Nirvana, Queen)..." onkeydown="if(event.key==='Enter') searchSongs()">
+    <button class="btn btn-primary" onclick="searchSongs()">Buscar</button>
+  </div>
+  <div id="searchStatus" class="status">Busca cualquier canción para escuchar su pista y sacar su tablatura.</div>
+  <div id="searchResults"></div>
 </div>
 
-<!-- REPRODUCTOR Y VISOR DE TABLATURA -->
-<div id="playerSection" class="card hidden">
-  <div class="tab-header">
-    <div>
-      <strong id="activeTitle" style="font-size:1.05rem;">Canción</strong>
-      <div id="activeMeta" style="font-size:0.8rem; color:var(--muted);">Tempo: 120 BPM</div>
+<!-- PANEL 3: BIBLIOTECA GUARDADA EN EL MÓVIL -->
+<div id="panel-saved" class="card hidden">
+  <div id="savedList"></div>
+</div>
+
+<!-- ESTUDIO DE TABLATURA (VISOR + SINTETIZADOR + EXPORTACIÓN) -->
+<div id="studioSection" class="card hidden">
+  <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+    <div style="min-width:0;">
+      <strong id="songTitle" style="font-size:1rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Título</strong>
+      <span id="songMeta" style="font-size:0.76rem; color:var(--muted);">Toca cualquier traste para editarlo</span>
     </div>
+    <button class="btn btn-ghost" onclick="saveCurrentSong()" title="Guardar en el móvil">💾 Guardar</button>
   </div>
 
-  <div class="controls">
-    <button class="btn btn-play" id="playBtn" onclick="togglePlay()">▶ Reproducir con Tablatura</button>
-    <button class="btn btn-stop" onclick="stopPlayback()">⏹</button>
+  <!-- Reproductor externo si viene del buscador online -->
+  <div id="previewBox" class="hidden" style="margin-bottom:10px; background:var(--bg); padding:8px; border-radius:10px;">
+    <div style="font-size:0.75rem; color:var(--accent); margin-bottom:4px;">🎧 Pista oficial (dale a Play y pulsa Capturar):</div>
+    <audio id="onlineAudio" controls style="width:100%; height:34px;"></audio>
   </div>
 
-  <audio id="realAudioPlayer" class="hidden"></audio>
+  <div class="studio-bar">
+    <div class="bpm-control">
+      <span>Tempo: <strong id="bpmVal" style="color:var(--text);">110</strong> BPM</span>
+      <input type="range" id="bpmSlider" min="50" max="180" value="110" oninput="updateBpm(this.value)">
+    </div>
+    <button class="btn btn-ghost" style="padding:6px 10px; font-size:0.78rem;" onclick="addEmptyStep()">+ Tiempo</button>
+  </div>
+
+  <div class="row" style="margin-bottom:12px;">
+    <button class="btn btn-play" id="playSynthBtn" onclick="toggleSynthPlay()">▶ Escuchar Tablatura (Guitarra)</button>
+    <button class="btn btn-stop" onclick="stopSynthPlay()">⏹</button>
+  </div>
 
   <div class="tab-scroller" id="tabScroller">
     <div class="tab-grid" id="tabGrid"></div>
   </div>
 
-  <div class="legend">
-    • <strong>6 líneas:</strong> e (1ª fina arriba) a E (6ª grave abajo) &nbsp;|&nbsp;
-    • <strong>0:</strong> Cuerda al aire &nbsp;|&nbsp;
-    • <strong>Vertical:</strong> Acorde (a la vez)
+  <div style="font-size:0.74rem; color:var(--muted); margin-top:8px;">
+    • <strong>e-B-G-D-A-E:</strong> 1ª cuerda (arriba) a 6ª (abajo) &nbsp;|&nbsp; • <strong>Vertical:</strong> Acorde simultáneo
   </div>
 
-  <button class="btn btn-doc" onclick="downloadTabDocument()">📄 Descargar Tablatura en Documento (.TXT)</button>
+  <div class="actions-grid">
+    <button class="btn btn-primary" onclick="downloadTxt()">📄 Descargar .TXT</button>
+    <button class="btn btn-ghost" onclick="window.print()">🖨️ Guardar PDF</button>
+  </div>
 </div>
 
 <script>
-  // Cuerdas estándar de guitarra: índice 0 = 1ª cuerda (e aguda), índice 5 = 6ª cuerda (E grave)
   const STRINGS = ['e', 'B', 'G', 'D', 'A', 'E'];
-  // Frecuencias al aire (E4, B3, G3, D3, A2, E2)
   const OPEN_FREQS = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41];
 
-  // Catálogo integrado de canciones con acordes (varios trastes en la misma columna) y punteos
-  const SONGS_DB = [
-    {
-      title: "Smells Like Teen Spirit (Riff Principal)",
-      artist: "Nirvana",
-      bpm: 117,
-      // Cada paso es un array de 6 elementos [e, B, G, D, A, E], null = no se toca
-      steps: [
-        [null,null,null,3,3,1], [null,null,null,3,3,1], [null,null,null,3,3,1], [null,null,null,null,null,null],
-        [null,null,3,3,1,null], [null,null,3,3,1,null], [null,null,null,null,null,null], [null,null,null,6,6,4],
-        [null,null,null,6,6,4], [null,null,null,6,6,4], [null,null,null,null,null,null], [null,null,6,6,4,null],
-        [null,null,6,6,4,null], [null,null,null,null,null,null], [null,null,null,3,3,1], [null,null,null,null,null,null]
-      ]
-    },
-    {
-      title: "Nothing Else Matters (Intro)",
-      artist: "Metallica",
-      bpm: 69,
-      steps: [
-        [null,null,null,null,null,0], [null,null,0,null,null,null], [null,0,null,null,null,null], [0,null,null,null,null,null],
-        [null,0,null,null,null,null], [null,null,0,null,null,null], [null,null,null,null,null,0], [null,null,0,null,null,null],
-        [null,0,null,null,null,null], [0,null,null,null,null,null], [null,0,null,null,null,null], [null,null,0,null,null,null],
-        [0,0,0,null,null,0], [null,null,null,null,null,null], [7,null,null,null,null,0], [7,null,null,null,null,null]
-      ]
-    },
-    {
-      title: "Smoke on the Water",
-      artist: "Deep Purple",
-      bpm: 112,
-      steps: [
-        [null,null,0,0,null,null], [null,null,null,null,null,null], [null,null,3,3,null,null], [null,null,null,null,null,null],
-        [null,null,5,5,null,null], [null,null,null,null,null,null], [null,null,null,null,null,null], [null,null,0,0,null,null],
-        [null,null,null,null,null,null], [null,null,3,3,null,null], [null,null,null,null,null,null], [null,null,6,6,null,null],
-        [null,null,5,5,null,null], [null,null,null,null,null,null], [null,null,null,null,null,null], [null,null,0,0,null,null]
-      ]
-    },
-    {
-      title: "Himno de la Alegría (Melodía + Acordes)",
-      artist: "Ludwig van Beethoven",
-      bpm: 120,
-      steps: [
-        [0,1,0,2,3,null], [0,null,null,null,null,null], [1,null,null,null,null,null], [3,null,null,null,null,null],
-        [3,0,0,0,2,3], [1,null,null,null,null,null], [0,null,null,null,null,null], [null,3,null,null,null,null],
-        [null,1,0,2,3,null], [null,1,null,null,null,null], [null,3,null,null,null,null], [0,null,null,null,null,null],
-        [0,0,0,0,2,3], [null,3,null,null,null,null], [null,3,null,null,null,null], [null,null,null,null,null,null]
-      ]
-    },
-    {
-      title: "Seven Nation Army",
-      artist: "The White Stripes",
-      bpm: 124,
-      steps: [
-        [null,null,null,null,7,null], [null,null,null,null,null,null], [null,null,null,null,7,null], [null,null,null,null,10,null],
-        [null,null,null,null,7,null], [null,null,null,null,5,null], [null,null,null,null,3,null], [null,null,null,null,null,null],
-        [null,null,null,null,2,null], [null,null,null,null,null,null], [null,null,null,null,7,null], [null,null,null,null,null,null],
-        [null,null,null,null,7,null], [null,null,null,null,10,null], [null,null,null,null,7,null], [null,null,null,null,5,null]
-      ]
-    }
-  ];
-
   let currentSong = null;
-  let isPlaying = false;
+  let lastHandPosition = 3; // Posición ergonómica inicial en el mástil (traste 3)
+  let synthTimer = null;
+  let isPlayingSynth = false;
   let currentStep = 0;
-  let timer = null;
   let audioCtx = null;
-  let isCustomAudio = false;
 
-  function switchMode(mode) {
-    stopPlayback();
+  // Variables de micrófono
+  let micStream = null;
+  let micTimer = null;
+  let isRecording = false;
+
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function switchTab(tab) {
+    stopSynthPlay();
+    stopMic();
     document.querySelectorAll('.tab-btn').forEach((b, i) => {
-      b.classList.toggle('active', (mode === 'search' && i === 0) || (mode === 'upload' && i === 1));
+      b.classList.toggle('active', (tab === 'mic' && i === 0) || (tab === 'search' && i === 1) || (tab === 'saved' && i === 2));
     });
-    document.getElementById('panel-search').classList.toggle('hidden', mode !== 'search');
-    document.getElementById('panel-upload').classList.toggle('hidden', mode !== 'upload');
+    document.getElementById('panel-mic').classList.toggle('hidden', tab !== 'mic');
+    document.getElementById('panel-search').classList.toggle('hidden', tab !== 'search');
+    document.getElementById('panel-saved').classList.toggle('hidden', tab !== 'saved');
+    if (tab === 'saved') renderSavedSongs();
   }
 
-  function renderSongList(list) {
-    const container = document.getElementById('songList');
-    container.innerHTML = list.map((song, idx) => `
-      <div class="song-item" onclick="loadCatalogSong(${SONGS_DB.indexOf(song)})">
-        <div>
-          <div class="song-title">${song.title}</div>
-          <div class="song-artist">${song.artist}</div>
-        </div>
-        <span class="badge">${song.bpm} BPM</span>
-      </div>
-    `).join('');
+  // =========================================================
+  // 1. MOTOR POLIFÓNICO Y ERGONÓMICO (CORRIGE NOTAS Y ACORDES)
+  // =========================================================
+  function extractPolyphonicStep(analyser, sampleRate) {
+    const bufferLength = analyser.frequencyBinCount;
+    const freqData = new Float32Array(bufferLength);
+    analyser.getFloatFrequencyData(freqData);
+
+    const binHz = sampleRate / analyser.fftSize;
+    const minBin = Math.floor(78 / binHz);   // ~E2 (6ª cuerda al aire)
+    const maxBin = Math.ceil(900 / binHz);   // ~A5 (traste 17 en 1ª cuerda)
+
+    // Buscar picos locales significativos (armónicos / notas simultáneas)
+    let peaks = [];
+    for (let i = minBin + 1; i < maxBin - 1; i++) {
+      const db = freqData[i];
+      if (db > -62 && db > freqData[i - 1] && db > freqData[i + 1]) {
+        peaks.push({ freq: i * binHz, db: db });
+      }
+    }
+
+    if (peaks.length === 0) return [null, null, null, null, null, null];
+
+    // Ordenar por intensidad y filtrar octavas redundantes
+    peaks.sort((a, b) => b.db - a.db);
+    const distinctFreqs = [];
+    for (const p of peaks) {
+      const isHarmonic = distinctFreqs.some(f => {
+        const ratio = p.freq / f;
+        return Math.abs(ratio - 2) < 0.06 || Math.abs(ratio - 3) < 0.08 || Math.abs(ratio - 0.5) < 0.04;
+      });
+      if (!isHarmonic) distinctFreqs.push(p.freq);
+      if (distinctFreqs.length === 3) break; // Máximo 3 notas por acorde para claridad
+    }
+
+    // Asignar cada frecuencia a la cuerda más ergonómica respecto a la posición de la mano
+    const step = [null, null, null, null, null, null];
+    let avgFret = 0;
+    let count = 0;
+
+    distinctFreqs.forEach(freq => {
+      let bestString = -1;
+      let bestFret = -1;
+      let lowestCost = Infinity;
+
+      for (let s = 0; s < 6; s++) {
+        if (step[s] !== null) continue; // Cuerda ya ocupada en este acorde
+        const fret = Math.round(12 * Math.log2(freq / OPEN_FREQS[s]));
+        if (fret >= 0 && fret <= 17) {
+          const exactFreq = OPEN_FREQS[s] * Math.pow(2, fret / 12);
+          const pitchError = Math.abs(freq - exactFreq);
+          // Coste ergonómico: premiar cuerda al aire (0) o trastes cercanos a la mano
+          const distanceCost = fret === 0 ? 0.5 : Math.abs(fret - lastHandPosition);
+          const totalCost = pitchError * 0.4 + distanceCost * 1.5;
+
+          if (totalCost < lowestCost) {
+            lowestCost = totalCost;
+            bestString = s;
+            bestFret = fret;
+          }
+        }
+      }
+
+      if (bestString !== -1) {
+        step[bestString] = bestFret;
+        if (bestFret > 0) {
+          avgFret += bestFret;
+          count++;
+        }
+      }
+    });
+
+    if (count > 0) {
+      lastHandPosition = Math.round(avgFret / count);
+    }
+    return step;
   }
 
-  function filterSongs() {
-    const q = document.getElementById('searchInput').value.toLowerCase();
-    const filtered = SONGS_DB.filter(s => s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q));
-    renderSongList(filtered);
+  // =========================================================
+  // 2. CAPTURA POR MICRÓFONO EN VIVO
+  // =========================================================
+  async function toggleMic() {
+    if (isRecording) {
+      stopMic();
+      return;
+    }
+    const status = document.getElementById('micStatus');
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+      });
+      const ctx = getAudioCtx();
+      const source = ctx.createMediaStreamSource(micStream);
+      
+      // Filtro pasa-banda para aislar frecuencias de guitarra y eliminar bombos/ruido grave
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 320;
+      filter.Q.value = 0.7;
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 4096; // Alta resolución para distinguir notas graves con precisión
+      analyser.smoothingTimeConstant = 0.4;
+
+      source.connect(filter);
+      filter.connect(analyser);
+
+      isRecording = true;
+      lastHandPosition = 3;
+      const btn = document.getElementById('micBtn');
+      btn.textContent = '⏹ Detener Grabación';
+      btn.classList.add('recording');
+      status.textContent = '🎧 Escuchando y transcribiendo acordes en tiempo real...';
+
+      currentSong = {
+        id: Date.now(),
+        title: 'Transcripción en Vivo',
+        artist: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        bpm: parseInt(document.getElementById('bpmSlider').value, 10),
+        steps: []
+      };
+
+      document.getElementById('previewBox').classList.add('hidden');
+      openStudio();
+
+      const intervalMs = (60 / currentSong.bpm) * 1000 / 2;
+      micTimer = setInterval(() => {
+        const step = extractPolyphonicStep(analyser, ctx.sampleRate);
+        currentSong.steps.push(step);
+        appendStepColumn(step, currentSong.steps.length - 1);
+      }, intervalMs);
+
+    } catch (e) {
+      status.textContent = '❌ Permiso de micrófono denegado. Actívalo en los ajustes del navegador.';
+    }
   }
 
-  function loadCatalogSong(index) {
-    stopPlayback();
-    isCustomAudio = false;
-    currentSong = SONGS_DB[index];
-    document.getElementById('realAudioPlayer').src = '';
-    showTabViewer();
+  function stopMic() {
+    isRecording = false;
+    clearInterval(micTimer);
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    const btn = document.getElementById('micBtn');
+    btn.textContent = '🎙️ Capturar Canción en Vivo';
+    btn.classList.remove('recording');
+    if (currentSong && currentSong.steps.length > 0) {
+      document.getElementById('micStatus').textContent = `✅ Capturados ${currentSong.steps.length} tiempos. Pulsa "Escuchar Tablatura" abajo para comprobar cómo suena.`;
+    }
   }
 
-  function showTabViewer() {
-    document.getElementById('playerSection').classList.remove('hidden');
-    document.getElementById('activeTitle').textContent = `${currentSong.title} - ${currentSong.artist}`;
-    document.getElementById('activeMeta').textContent = `Tempo: ${currentSong.bpm} BPM | ${currentSong.steps.length} tiempos`;
-    buildTabGrid();
+  // =========================================================
+  // 3. ANÁLISIS DE ARCHIVO LOCAL (MP3/WAV) SIN INTERNET
+  // =========================================================
+  async function analyzeLocalFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    stopSynthPlay();
+    const status = document.getElementById('micStatus');
+    status.textContent = '⏳ Procesando archivo de audio...';
+
+    const arrayBuffer = await file.arrayBuffer();
+    const ctx = getAudioCtx();
+    const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
+    
+    // Renderizado offline rápido para extraer espectro polifónico
+    const bpm = parseInt(document.getElementById('bpmSlider').value, 10);
+    const stepSec = (60 / bpm) / 2;
+    const totalSteps = Math.min(Math.floor(audioBuffer.duration / stepSec), 200);
+    const offlineCtx = new OfflineAudioContext(1, audioBuffer.length, audioBuffer.sampleRate);
+    const source = offlineCtx.createBufferSource();
+    source.buffer = audioBuffer;
+
+    const analyser = offlineCtx.createAnalyser();
+    analyser.fftSize = 4096;
+    source.connect(analyser);
+    analyser.connect(offlineCtx.destination);
+    source.start(0);
+
+    const steps = [];
+    lastHandPosition = 3;
+    for (let i = 0; i < totalSteps; i++) {
+      offlineCtx.suspend(i * stepSec).then(() => {
+        steps.push(extractPolyphonicStep(analyser, audioBuffer.sampleRate));
+        offlineCtx.resume();
+      });
+    }
+
+    await offlineCtx.startRendering();
+    currentSong = {
+      id: Date.now(),
+      title: file.name.replace(/\.[^/.]+$/, ''),
+      artist: 'Archivo Local',
+      bpm: bpm,
+      steps: steps
+    };
+    document.getElementById('previewBox').classList.add('hidden');
+    status.textContent = `✅ Archivo transcrito (${steps.length} tiempos).`;
+    openStudio();
   }
 
-  function buildTabGrid() {
+  // =========================================================
+  // 4. BUSCADOR ONLINE SIN BLOQUEO CORS
+  // =========================================================
+  async function searchSongs() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const status = document.getElementById('searchStatus');
+    const results = document.getElementById('searchResults');
+    status.textContent = '🔎 Buscando en catálogo...';
+    results.innerHTML = '';
+
+    try {
+      const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=10`);
+      const data = await res.json();
+      if (!data.results.length) {
+        status.textContent = 'No hubo resultados. Prueba con otro nombre.';
+        return;
+      }
+      status.textContent = 'Selecciona una canción para abrirla en el estudio:';
+      data.results.forEach(track => {
+        if (!track.previewUrl) return;
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <img class="cover" src="${track.artworkUrl60}" alt="">
+          <div class="item-info">
+            <div class="item-title">${track.trackName}</div>
+            <div class="item-sub">${track.artistName}</div>
+          </div>
+          <span class="tag">Abrir</span>
+        `;
+        div.onclick = () => loadOnlineTrackToStudio(track);
+        results.appendChild(div);
+      });
+    } catch (e) {
+      status.textContent = 'Error de red al buscar.';
+    }
+  }
+
+  function loadOnlineTrackToStudio(track) {
+    stopSynthPlay();
+    currentSong = {
+      id: Date.now(),
+      title: track.trackName,
+      artist: track.artistName,
+      bpm: 115,
+      steps: Array.from({ length: 16 }, () => [null, null, null, null, null, null])
+    };
+    const previewBox = document.getElementById('previewBox');
+    const audioEl = document.getElementById('onlineAudio');
+    previewBox.classList.remove('hidden');
+    audioEl.src = track.previewUrl;
+    openStudio();
+    document.getElementById('songMeta').textContent = 'Dale Play arriba y pulsa "Escuchar Audio -> Capturar" o edita los trastes';
+  }
+
+  // =========================================================
+  // 5. VISOR INTERACTIVO + SINTETIZADOR DE GUITARRA REALISTA
+  // =========================================================
+  function openStudio() {
+    document.getElementById('studioSection').classList.remove('hidden');
+    document.getElementById('songTitle').textContent = `${currentSong.title} - ${currentSong.artist}`;
+    document.getElementById('bpmSlider').value = currentSong.bpm;
+    document.getElementById('bpmVal').textContent = currentSong.bpm;
+    renderGrid();
+  }
+
+  function updateBpm(val) {
+    document.getElementById('bpmVal').textContent = val;
+    if (currentSong) currentSong.bpm = parseInt(val, 10);
+    if (isPlayingSynth) {
+      stopSynthPlay();
+      startSynthPlay();
+    }
+  }
+
+  function addEmptyStep() {
+    if (!currentSong) return;
+    currentSong.steps.push([null, null, null, null, null, null]);
+    appendStepColumn([null, null, null, null, null, null], currentSong.steps.length - 1);
+  }
+
+  function renderGrid() {
     const grid = document.getElementById('tabGrid');
     grid.innerHTML = '';
     for (let s = 0; s < 6; s++) {
       const row = document.createElement('div');
       row.className = 'string-row';
-      const label = document.createElement('div');
-      label.className = 'string-name';
-      label.textContent = STRINGS[s];
-      row.appendChild(label);
+      row.id = `row-${s}`;
+      const name = document.createElement('div');
+      name.className = 'string-name';
+      name.textContent = STRINGS[s];
+      row.appendChild(name);
 
-      currentSong.steps.forEach((step, stepIdx) => {
-        const cell = document.createElement('div');
-        cell.className = 'step-cell';
-        cell.dataset.step = stepIdx;
-        if (step[s] !== null && step[s] !== undefined) {
-          const num = document.createElement('span');
-          num.className = 'fret-num';
-          num.textContent = step[s];
-          cell.appendChild(num);
-        }
-        row.appendChild(cell);
+      currentSong.steps.forEach((step, idx) => {
+        row.appendChild(createCell(s, idx, step[s]));
       });
       grid.appendChild(row);
     }
   }
 
-  // Sintetizador ligero para que suene la guitarra al reproducir canciones del catálogo
-  function playGuitarStep(stepArray) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-    const now = audioCtx.currentTime;
-    stepArray.forEach((fret, stringIdx) => {
-      if (fret !== null && fret !== undefined) {
-        const freq = OPEN_FREQS[stringIdx] * Math.pow(2, fret / 12);
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.46);
-      }
-    });
-  }
-
-  function highlightStep(idx) {
-    document.querySelectorAll('.step-cell.current').forEach(el => el.classList.remove('current'));
-    const activeCells = document.querySelectorAll(`.step-cell[data-step="${idx}"]`);
-    activeCells.forEach(el => el.classList.add('current'));
-
-    if (activeCells[0]) {
-      const scroller = document.getElementById('tabScroller');
-      scroller.scrollLeft = Math.max(0, activeCells[0].offsetLeft - scroller.clientWidth / 2);
+  function appendStepColumn(stepArr, idx) {
+    for (let s = 0; s < 6; s++) {
+      const row = document.getElementById(`row-${s}`);
+      if (row) row.appendChild(createCell(s, idx, stepArr[s]));
     }
+    highlightColumn(idx);
   }
 
-  function togglePlay() {
-    if (!currentSong) return;
-    if (isPlaying) {
-      pausePlayback();
-    } else {
-      startPlayback();
+  function createCell(sIdx, stepIdx, val) {
+    const cell = document.createElement('div');
+    cell.className = 'step-cell';
+    cell.dataset.step = stepIdx;
+    if (val !== null && val !== undefined) {
+      const badge = document.createElement('span');
+      badge.className = 'fret-num';
+      badge.textContent = val;
+      cell.appendChild(badge);
     }
-  }
-
-  function startPlayback() {
-    isPlaying = true;
-    document.getElementById('playBtn').textContent = '⏸ Pausar';
-    const stepMs = (60 / currentSong.bpm) * 1000 / 2; // Corcheas
-    const audioEl = document.getElementById('realAudioPlayer');
-
-    if (isCustomAudio && audioEl.src) {
-      audioEl.play();
-      timer = setInterval(() => {
-        const idx = Math.floor((audioEl.currentTime * 1000) / stepMs);
-        if (idx < currentSong.steps.length) {
-          highlightStep(idx);
-        } else {
-          stopPlayback();
-        }
-      }, 60);
-    } else {
-      timer = setInterval(() => {
-        if (currentStep >= currentSong.steps.length) currentStep = 0;
-        highlightStep(currentStep);
-        playGuitarStep(currentSong.steps[currentStep]);
-        currentStep++;
-      }, stepMs);
-    }
-  }
-
-  function pausePlayback() {
-    isPlaying = false;
-    document.getElementById('playBtn').textContent = '▶ Reproducir con Tablatura';
-    clearInterval(timer);
-    const audioEl = document.getElementById('realAudioPlayer');
-    if (isCustomAudio) audioEl.pause();
-  }
-
-  function stopPlayback() {
-    pausePlayback();
-    currentStep = 0;
-    document.querySelectorAll('.step-cell.current').forEach(el => el.classList.remove('current'));
-    document.getElementById('tabScroller').scrollLeft = 0;
-    const audioEl = document.getElementById('realAudioPlayer');
-    if (isCustomAudio) audioEl.currentTime = 0;
-  }
-
-  // Analizador real de frecuencias para convertir cualquier MP3/WAV en tablatura
-  async function handleAudioUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    stopPlayback();
-
-    const status = document.getElementById('analysisStatus');
-    status.textContent = '⏳ Analizando frecuencias de la canción y calculando trastes...';
-
-    const arrayBuffer = await file.arrayBuffer();
-    const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const audioBuffer = await tempCtx.decodeAudioData(arrayBuffer);
-
-    const channelData = audioBuffer.getChannelData(0);
-    const sampleRate = audioBuffer.sampleRate;
-    const bpm = 120;
-    const stepSec = (60 / bpm) / 2; // Cada 0.25 segundos
-    const samplesPerStep = Math.floor(sampleRate * stepSec);
-    const maxSteps = Math.min(Math.floor(channelData.length / samplesPerStep), 240); // Hasta 1 minuto continuo
-
-    const generatedSteps = [];
-    for (let i = 0; i < maxSteps; i++) {
-      const slice = channelData.slice(i * samplesPerStep, (i + 1) * samplesPerStep);
-      const freq = detectDominantFrequency(slice, sampleRate);
-      generatedSteps.push(freqToGuitarStep(freq));
-    }
-
-    currentSong = {
-      title: file.name.replace(/\.[^/.]+$/, ""),
-      artist: "Audio Traducido",
-      bpm: bpm,
-      steps: generatedSteps
+    cell.onclick = () => {
+      const input = prompt(`Cuerda ${STRINGS[sIdx]} (traste 0-22, o vacío para borrar):`, val ?? '');
+      if (input === null) return;
+      const clean = input.trim();
+      const num = clean === '' ? null : Math.max(0, Math.min(22, parseInt(clean, 10)));
+      currentSong.steps[stepIdx][sIdx] = isNaN(num) ? null : num;
+      renderGrid();
+      if (num !== null) pluckString(sIdx, num); // Suena la nota al editarla
     };
-    isCustomAudio = true;
-
-    const audioEl = document.getElementById('realAudioPlayer');
-    audioEl.src = URL.createObjectURL(file);
-    status.textContent = '✅ ¡Tablatura generada! Pulsa Reproducir abajo.';
-    showTabViewer();
+    return cell;
   }
 
-  // Algoritmo de autocorrelación para detectar el tono fundamental de cada instante
-  function detectDominantFrequency(buffer, sampleRate) {
-    let rms = 0;
-    for (let i = 0; i < buffer.length; i++) rms += buffer[i] * buffer[i];
-    rms = Math.sqrt(rms / buffer.length);
-    if (rms < 0.015) return 0; // Silencio
+  // Síntesis tipo cuerda pulsada (Karplus-Strong / triángulo filtrado)
+  function pluckString(stringIdx, fret) {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const freq = OPEN_FREQS[stringIdx] * Math.pow(2, fret / 12);
 
-    let bestOffset = -1;
-    let bestCorrelation = 0;
-    const minPeriod = Math.floor(sampleRate / 660); // ~E5
-    const maxPeriod = Math.floor(sampleRate / 80);  // ~E2
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
 
-    for (let offset = minPeriod; offset < maxPeriod && offset < buffer.length / 2; offset++) {
-      let corr = 0;
-      for (let i = 0; i < buffer.length / 2; i++) {
-        corr += buffer[i] * buffer[i + offset];
-      }
-      if (corr > bestCorrelation) {
-        bestCorrelation = corr;
-        bestOffset = offset;
-      }
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 4, now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + 0.4);
+
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.56);
+  }
+
+  function toggleSynthPlay() {
+    if (!currentSong || !currentSong.steps.length) return;
+    isPlayingSynth ? stopSynthPlay() : startSynthPlay();
+  }
+
+  function startSynthPlay() {
+    isPlayingSynth = true;
+    document.getElementById('playSynthBtn').textContent = '⏸ Pausar';
+    const stepMs = (60 / currentSong.bpm) * 1000 / 2;
+
+    synthTimer = setInterval(() => {
+      if (currentStep >= currentSong.steps.length) currentStep = 0;
+      highlightColumn(currentStep);
+      const chord = currentSong.steps[currentStep];
+      chord.forEach((fret, sIdx) => {
+        if (fret !== null && fret !== undefined) pluckString(sIdx, fret);
+      });
+      currentStep++;
+    }, stepMs);
+  }
+
+  function stopSynthPlay() {
+    isPlayingSynth = false;
+    clearInterval(synthTimer);
+    currentStep = 0;
+    document.getElementById('playSynthBtn').textContent = '▶ Escuchar Tablatura (Guitarra)';
+    document.querySelectorAll('.step-cell.current').forEach(el => el.classList.remove('current'));
+  }
+
+  function highlightColumn(idx) {
+    document.querySelectorAll('.step-cell.current').forEach(el => el.classList.remove('current'));
+    const cols = document.querySelectorAll(`.step-cell[data-step="${idx}"]`);
+    cols.forEach(c => c.classList.add('current'));
+    if (cols[0]) {
+      const scroller = document.getElementById('tabScroller');
+      scroller.scrollLeft = Math.max(0, cols[0].offsetLeft - scroller.clientWidth / 2);
     }
-    return bestOffset > 0 ? sampleRate / bestOffset : 0;
   }
 
-  // Convierte una frecuencia en Hz a la cuerda y traste óptimo (0 a 15)
-  function freqToGuitarStep(freq) {
-    const emptyStep = [null, null, null, null, null, null];
-    if (freq < 75 || freq > 700) return emptyStep;
-
-    let bestString = 5;
-    let bestFret = 0;
-    let minDiff = Infinity;
-
-    for (let s = 5; s >= 0; s--) {
-      const fret = Math.round(12 * Math.log2(freq / OPEN_FREQS[s]));
-      if (fret >= 0 && fret <= 15) {
-        const exactFreq = OPEN_FREQS[s] * Math.pow(2, fret / 12);
-        const diff = Math.abs(freq - exactFreq);
-        if (diff < minDiff) {
-          minDiff = diff;
-          bestString = s;
-          bestFret = fret;
-        }
-      }
-    }
-    emptyStep[bestString] = bestFret;
-    return emptyStep;
+  // =========================================================
+  // 6. GUARDADO LOCAL EN EL MÓVIL Y EXPORTACIÓN .TXT
+  // =========================================================
+  function getSavedList() {
+    return JSON.parse(localStorage.getItem('tabmaster_saved') || '[]');
   }
 
-  // Exportar la tablatura en un documento de texto (.txt) bien alineado
-  function downloadTabDocument() {
+  function updateSavedCount() {
+    document.getElementById('savedCount').textContent = getSavedList().length;
+  }
+
+  function saveCurrentSong() {
     if (!currentSong) return;
-    let doc = `TABLATURA DE GUITARRA: ${currentSong.title.toUpperCase()}\n`;
-    doc += `Artista: ${currentSong.artist} | Tempo: ${currentSong.bpm} BPM\n`;
-    doc += `Generado con TabMaster\n`;
-    doc += `==========================================================\n\n`;
+    const customName = prompt('Nombre para guardar esta tablatura:', currentSong.title);
+    if (!customName) return;
+    currentSong.title = customName.trim();
+    document.getElementById('songTitle').textContent = `${currentSong.title} - ${currentSong.artist}`;
 
-    const chunkSize = 16; // Agrupar en bloques de 16 tiempos por línea para lectura cómoda
-    for (let start = 0; start < currentSong.steps.length; start += chunkSize) {
-      const chunk = currentSong.steps.slice(start, start + chunkSize);
+    const list = getSavedList();
+    const existingIdx = list.findIndex(s => s.id === currentSong.id);
+    if (existingIdx >= 0) list[existingIdx] = currentSong;
+    else list.unshift(currentSong);
+
+    localStorage.setItem('tabmaster_saved', JSON.stringify(list));
+    updateSavedCount();
+    alert('✅ Guardada en "Mis Tabs" de este dispositivo.');
+  }
+
+  function renderSavedSongs() {
+    const list = getSavedList();
+    const container = document.getElementById('savedList');
+    if (!list.length) {
+      container.innerHTML = '<p style="text-align:center; color:var(--muted); font-size:0.85rem; padding:14px;">Aún no has guardado ninguna tablatura.</p>';
+      return;
+    }
+    container.innerHTML = list.map((song, idx) => `
+      <div class="list-item">
+        <div class="item-info" onclick="loadSavedSong(${idx})">
+          <div class="item-title">${song.title}</div>
+          <div class="item-sub">${song.artist} • ${song.steps.length} tiempos</div>
+        </div>
+        <button class="btn btn-stop" style="padding:6px 10px; font-size:0.75rem;" onclick="deleteSavedSong(${idx})">🗑️</button>
+      </div>
+    `).join('');
+  }
+
+  function loadSavedSong(idx) {
+    currentSong = getSavedList()[idx];
+    document.getElementById('previewBox').classList.add('hidden');
+    openStudio();
+  }
+
+  function deleteSavedSong(idx) {
+    const list = getSavedList();
+    list.splice(idx, 1);
+    localStorage.setItem('tabmaster_saved', JSON.stringify(list));
+    updateSavedCount();
+    renderSavedSongs();
+  }
+
+  function downloadTxt() {
+    if (!currentSong || !currentSong.steps.length) return;
+    let out = `TABLATURA: ${currentSong.title.toUpperCase()}\n`;
+    out += `Artista: ${currentSong.artist} | Tempo: ${currentSong.bpm} BPM\n`;
+    out += `==========================================================\n\n`;
+
+    const block = 16;
+    for (let i = 0; i < currentSong.steps.length; i += block) {
+      const slice = currentSong.steps.slice(i, i + block);
       for (let s = 0; s < 6; s++) {
         let line = `${STRINGS[s]}|`;
-        chunk.forEach(step => {
-          const val = step[s];
-          if (val === null || val === undefined) {
-            line += '---';
-          } else {
-            line += val >= 10 ? `-${val}` : `-${val}-`;
-          }
+        slice.forEach(step => {
+          const v = step[s];
+          line += (v === null || v === undefined) ? '---' : (v >= 10 ? `-${v}` : `-${v}-`);
         });
-        line += '|\n';
-        doc += line;
+        out += line + '|\n';
       }
-      doc += '\n';
+      out += '\n';
     }
 
-    const blob = new Blob([doc], { type: 'text/plain;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${currentSong.title.replace(/\s+/g, '_')}_tablatura.txt`;
-    link.click();
+    const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${currentSong.title.replace(/\s+/g, '_')}_tablatura.txt`;
+    a.click();
   }
 
-  // Inicializar catálogo
-  renderSongList(SONGS_DB);
+  updateSavedCount();
 </script>
 </body>
 </html>
